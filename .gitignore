@@ -5,3 +5,9 @@ __pycache__/
 
 # 临时产物（抓帧、截图、日志、一次性脚本）
 temp/
+
+# 插件派发的 CLI 调用 skill 副本（源头随插件升级同步，本地保留不入库）
+skills/codex-cli-calling/
+skills/grok-cli-calling/
+skills/hermes-cli-calling/
+skills/kimi-cli-calling/
