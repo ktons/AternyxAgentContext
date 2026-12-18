@@ -11,3 +11,18 @@ skills/codex-cli-calling/
 skills/grok-cli-calling/
 skills/hermes-cli-calling/
 skills/kimi-cli-calling/
+
+# AI Studio Web 预览脚手架（仅本地预览，不入库）
+node_modules/
+dist/
+src/
+server.ts
+index.html
+package.json
+package-lock.json
+bun.lock
+tsconfig.json
+vite.config.ts
+metadata.json
+.env.example
+

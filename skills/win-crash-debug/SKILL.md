@@ -6,7 +6,7 @@ description: Windows 崩溃、访问违例、abort、异常退出与 minidump �
 # Windows 崩溃取证与修复
 
 职责：取得可复现、可符号化的崩溃现场并定位根因；修复按用户授权范围执行。模块机制归对应文档，
-从架构入口定位模块。通用开发调度按工作区规则推进，执行已有 roadmap 时使用 `development-workflow`。
+从架构入口定位模块。通用任务调度按工作区规则推进，执行已有 roadmap 时使用 `autonomous-dispatch`。
 
 ## 标准路径
 
