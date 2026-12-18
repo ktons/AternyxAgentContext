@@ -1,0 +1,35 @@
+# Layer 5: 正交随机打断拦截模板（严禁耦合任何 Route 状态）
+schema_version: 1
+
+overlays:
+  - id: notice_modal_dismiss
+    description: "自动关闭随机出现的公告/活动弹窗"
+    priority: 50
+    tier: hot
+    detect:
+      screen: popup_notice
+    dismiss:
+      - action:
+          type: tap
+          area: popup_notice.close_btn
+        converge:
+          until_area_absent: popup_notice.modal_frame
+          stable_frames: 2
+          timeout_ms: 4000
+    max_retries: 3
+
+  - id: network_retry_banner
+    description: "弱网提示出现时点击重试并等待横幅消失"
+    priority: 90
+    tier: cold
+    detect:
+      screen: network_banner
+    dismiss:
+      - action:
+          type: tap
+          area: network_banner.retry_btn
+        converge:
+          until_area_absent: network_banner.retry_btn
+          stable_frames: 2
+          timeout_ms: 10000
+    max_retries: 2

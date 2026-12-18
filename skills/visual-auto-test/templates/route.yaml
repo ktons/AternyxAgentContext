@@ -1,0 +1,56 @@
+# Layer 5: 声明式正常业务路径状态机模板（视觉收敛驱动，禁止盲等 sleep）
+schema_version: 1
+
+routes:
+  - id: open_settings_and_toggle
+    description: "从主界面进入设置页，开启目标开关并做双源断言验证"
+    entry_screen: home_screen
+    recover_profile: recover_to_home
+    entry: enter_settings
+
+    states:
+      enter_settings:
+        expect_screen: home_screen
+        action:
+          type: tap
+          area: home_screen.settings_btn
+        converge:
+          until_screen: settings_screen
+          stable_frames: 2
+          timeout_ms: 8000
+        on_success: enable_feature_toggle
+
+      enable_feature_toggle:
+        expect_screen: settings_screen
+        action:
+          type: tap
+          area: settings_screen.feature_toggle
+        converge:
+          until_area_present: settings_screen.feature_toggle_on
+          min_visual_delta: 0.03
+          stable_frames: 2
+          timeout_ms: 5000
+        checks:
+          - id: visual_toggle_on
+            source: visual
+            assert: area_present
+            area: settings_screen.feature_toggle_on
+          - id: probe_config_persisted
+            source: probe
+            probe_id: app_state_probe
+            read_only: true
+            query:
+              key: "feature_toggle_enabled"
+              equals: true
+        on_success: return_home
+
+      return_home:
+        expect_screen: settings_screen
+        action:
+          type: tap
+          area: settings_screen.back_btn
+        converge:
+          until_screen: home_screen
+          stable_frames: 2
+          timeout_ms: 8000
+        on_success: END

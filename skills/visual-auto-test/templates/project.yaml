@@ -1,0 +1,46 @@
+# 跨平台视觉闭环自动测试 - 顶层工程清单模板（Skeleton）
+schema_version: 1
+project_id: sample_visual_test_project
+description: "通用声明式测试工程骨架（落地具体项目时复制并替换资产与适配槽位）"
+
+logical_viewport:
+  width: 1920
+  height: 1080
+  coord_mode: logical # logical | normalized
+
+assets:
+  screens:
+    - screen.yaml
+  routes:
+    - route.yaml
+  overlays:
+    - overlay.yaml
+  recovers:
+    - recover.yaml
+  profiles:
+    - profile.yaml
+  suites:
+    - suite.yaml
+
+defaults:
+  poll_interval_ms: 150
+  stable_frames: 2
+  settle_delta_max: 0.008
+  effect_timeout_ms: 1500
+  action_timeout_ms: 10000
+  overlay_max_consecutive: 5
+  trace_ring_buffer_frames: 24
+
+# Layer 1 / Layer 4 / Layer 5b 插件槽位（骨架阶段仅留声明，不绑定具体平台实现）
+adapters:
+  device:
+    provider: todo_device_adapter # 例如 mock_replay | win32_dxgi | adb_scrcpy | cdp_visual
+    options: {}
+  launcher:
+    provider: todo_launcher_adapter
+    options: {}
+  probes:
+    - id: app_state_probe
+      provider: todo_readonly_probe
+      read_only: true
+      options: {}

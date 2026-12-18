@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://visual-auto-test.local/schemas/blocked-bundle.schema.json",
+  "title": "Visual Auto Test Blocked Evidence Bundle & Checkpoint Contract",
+  "description": "面向人类工程师与 AI Agent 的标准化阻断证据包（bundle.json）与断点续跑快照（checkpoint.json）协议。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bundle_type",
+    "run_id",
+    "blocked_id",
+    "timestamp_utc",
+    "location",
+    "reason_code",
+    "summary",
+    "expected",
+    "observed",
+    "artifacts",
+    "asset_digest",
+    "checkpoint"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "bundle_type": {
+      "type": "string",
+      "const": "blocked_evidence"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blocked_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "location": {
+      "type": "object",
+      "required": ["suite_id", "case_id", "route_id", "state_id", "phase"],
+      "properties": {
+        "suite_id": { "type": "string" },
+        "case_id": { "type": "string" },
+        "route_id": { "type": "string" },
+        "state_id": { "type": "string" },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "pre_recover",
+            "expect_screen",
+            "action_effect",
+            "converge",
+            "overlay_dismiss",
+            "checks",
+            "runtime_guard"
+          ]
+        }
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "UNEXPECTED_SCREEN",
+        "ACTION_NO_EFFECT",
+        "CONVERGENCE_TIMEOUT",
+        "OVERLAY_LOOP",
+        "RECOVER_EXHAUSTED",
+        "ASSERTION_FAILED",
+        "ENV_OR_APP_CRASH"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "一行人类/Agent 可读的阻断原因摘要"
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "screen": { "type": ["string", "null"] },
+        "area": { "type": ["string", "null"] },
+        "converge": { "type": ["object", "null"] },
+        "check_id": { "type": ["string", "null"] }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "required": ["frame_id", "top_screen_candidates"],
+      "properties": {
+        "frame_id": { "type": "integer", "minimum": 0 },
+        "visual_delta": { "type": ["number", "null"] },
+        "top_screen_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["screen_id", "score", "matched"],
+            "properties": {
+              "screen_id": { "type": "string" },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "matched": { "type": "boolean" }
+            }
+          }
+        },
+        "area_scores": {
+          "type": "object",
+          "additionalProperties": { "type": "number" }
+        },
+        "ocr_snippets": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "overlay_history": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "probe_error": { "type": ["string", "null"] }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["current_frame", "trace_log"],
+      "properties": {
+        "current_frame": { "type": "string" },
+        "annotated_frame": { "type": ["string", "null"] },
+        "crops": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "trace_log": { "type": "string" },
+        "probe_snapshot": { "type": ["string", "null"] }
+      }
+    },
+    "asset_digest": {
+      "type": "object",
+      "description": "触发阻断时的资产文件 SHA-256 映射，用于续跑前核对资产是否已修补",
+      "additionalProperties": { "type": "string" }
+    },
+    "suggested_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "add_overlay",
+          "update_screen_template",
+          "adjust_area_rect",
+          "add_route_branch",
+          "add_recover_rule",
+          "investigate_app_bug",
+          "restart_env_and_resume"
+        ]
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": [
+        "suite_id",
+        "status",
+        "completed_cases",
+        "current_case_id",
+        "route_id",
+        "state_id",
+        "attempt_count",
+        "self_heal_count",
+        "resume_mode"
+      ],
+      "properties": {
+        "suite_id": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PAUSED_ON_BLOCKED", "RESUMING", "BLOCKED_SKIPPED", "ABORTED"]
+        },
+        "completed_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["case_id", "verdict"],
+            "properties": {
+              "case_id": { "type": "string" },
+              "verdict": {
+                "type": "string",
+                "enum": ["PASS", "FAIL", "BLOCKED_SKIPPED"]
+              }
+            }
+          }
+        },
+        "current_case_id": { "type": "string" },
+        "route_id": { "type": "string" },
+        "state_id": { "type": "string" },
+        "attempt_count": { "type": "integer", "minimum": 0 },
+        "self_heal_count": { "type": "integer", "minimum": 0 },
+        "resume_mode": {
+          "type": "string",
+          "enum": [
+            "retry_current_state",
+            "restart_current_case",
+            "skip_current_case"
+          ]
+        }
+      }
+    }
+  }
+}

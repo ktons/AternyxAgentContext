@@ -1,0 +1,39 @@
+# Layer 5b: 正交旁路观测配置模板（严格只读，不得驱动 UI 或修改流控）
+schema_version: 1
+
+profiles:
+  - id: runtime_health_and_visual_baseline
+    description: "按 Phase 阶段采集黑屏/冻帧异常与关键帧视觉/性能基线"
+    read_only: true
+    subscribe_phases:
+      - case_start
+      - state_enter
+      - state_converged
+      - overlay_handled
+      - blocked
+      - case_end
+    frame_stream:
+      enabled: true
+      sample_fps: 2
+      ring_buffer_frames: 30
+    detectors:
+      - id: black_screen_guard
+        type: black_screen
+        params:
+          luma_max: 0.02
+          consecutive_frames: 4
+        severity: fatal
+      - id: frozen_frame_guard
+        type: frozen_frame
+        params:
+          delta_max: 0.0005
+          duration_ms: 15000
+        severity: warn
+      - id: phase_latency_tracker
+        type: phase_duration
+        params:
+          warn_ms: 5000
+        severity: info
+    baselines:
+      visual_compare_mode: phase_keyframe
+      perf_budget_ms_p95: 4000

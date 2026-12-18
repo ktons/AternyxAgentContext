@@ -1,0 +1,37 @@
+# Layer 5: 正交环境归位规则模板（从任意已知/未知屏回到锚点页）
+schema_version: 1
+
+recovers:
+  - id: recover_to_home
+    description: "逐跳退回主界面锚点，超步数则软重启 App"
+    target_screen: home_screen
+    max_steps: 6
+    rules:
+      - when_screen: popup_notice
+        action:
+          type: tap
+          area: popup_notice.close_btn
+        converge:
+          until_area_absent: popup_notice.modal_frame
+          stable_frames: 2
+          timeout_ms: 4000
+
+      - when_screen: settings_screen
+        action:
+          type: tap
+          area: settings_screen.back_btn
+        converge:
+          until_screen: home_screen
+          stable_frames: 2
+          timeout_ms: 6000
+
+      - when_screen: any_unknown
+        action:
+          type: key
+          key_code: ESCAPE
+        converge:
+          until_visual_delta: 0.02
+          stable_frames: 2
+          timeout_ms: 4000
+
+    fallback_escalation: soft_restart_app # soft_restart_app | hard_restart_app | block

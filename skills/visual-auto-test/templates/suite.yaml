@@ -1,0 +1,26 @@
+# Layer 6: 批量套件编排、归位前置与阻断/续跑策略模板
+schema_version: 1
+
+suites:
+  - id: smoke_suite
+    description: "通用冒烟套件骨架示例"
+    default_recover: recover_to_home
+    overlays:
+      - notice_modal_dismiss
+      - network_retry_banner
+    profiles:
+      - runtime_health_and_visual_baseline
+    on_blocked: pause # pause | skip | abort
+    checkpoint_dir: temp/visual-auto-test/checkpoints
+    report_dir: temp/visual-auto-test/reports
+
+    cases:
+      - id: case_toggle_setting
+        route: open_settings_and_toggle
+        pre_recover: true
+        on_blocked: pause
+        checks:
+          - id: post_case_on_home
+            source: visual
+            assert: screen_match
+            screen: home_screen

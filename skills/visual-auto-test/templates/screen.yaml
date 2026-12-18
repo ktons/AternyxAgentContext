@@ -1,0 +1,103 @@
+# Layer 2: 感知与界面建模模板（Screen / Area / Matcher / 热冷路径）
+schema_version: 1
+
+screens:
+  - id: home_screen
+    description: "应用主界面（常作为 Recover 归位锚点）"
+    tier: hot
+    match:
+      all_of:
+        - area: home_screen.header_logo
+        - area: home_screen.settings_btn
+      none_of:
+        - area: popup_notice.modal_frame
+    areas:
+      header_logo:
+        rect: [40, 24, 220, 64]
+        anchor: top_left
+        matcher:
+          type: template
+          path: templates/home_header_logo.png
+          threshold: 0.88
+      settings_btn:
+        rect: [1760, 24, 120, 64]
+        anchor: top_right
+        matcher:
+          type: template
+          path: templates/home_settings_btn.png
+          threshold: 0.86
+
+  - id: settings_screen
+    description: "设置页面示例"
+    tier: hot
+    match:
+      all_of:
+        - area: settings_screen.title_text
+        - area: settings_screen.back_btn
+    areas:
+      title_text:
+        rect: [120, 28, 320, 56]
+        anchor: top_left
+        matcher:
+          type: ocr
+          pattern: "^(Settings|设置)$"
+          tier: cold
+      back_btn:
+        rect: [28, 24, 72, 64]
+        anchor: top_left
+        matcher:
+          type: template
+          path: templates/common_back_btn.png
+          threshold: 0.88
+      feature_toggle:
+        rect: [1480, 240, 120, 60]
+        anchor: top_right
+        matcher:
+          type: template
+          path: templates/toggle_off.png
+          threshold: 0.85
+      feature_toggle_on:
+        rect: [1480, 240, 120, 60]
+        anchor: top_right
+        matcher:
+          type: template
+          path: templates/toggle_on.png
+          threshold: 0.85
+
+  - id: popup_notice
+    description: "随机弹出的通知/公告遮罩（供 Overlay 消费）"
+    tier: hot
+    match:
+      all_of:
+        - area: popup_notice.modal_frame
+        - area: popup_notice.close_btn
+    areas:
+      modal_frame:
+        rect: [560, 240, 800, 600]
+        anchor: center
+        matcher:
+          type: template
+          path: templates/popup_notice_frame.png
+          threshold: 0.84
+      close_btn:
+        rect: [1280, 260, 60, 60]
+        anchor: center
+        matcher:
+          type: template
+          path: templates/popup_close_btn.png
+          threshold: 0.86
+
+  - id: network_banner
+    description: "弱网重试横幅（冷路径语义/OCR 识别示例）"
+    tier: cold
+    match:
+      all_of:
+        - area: network_banner.retry_btn
+    areas:
+      retry_btn:
+        rect: [860, 540, 200, 64]
+        anchor: center
+        matcher:
+          type: ocr
+          pattern: "(重试|Retry)"
+          tier: cold
