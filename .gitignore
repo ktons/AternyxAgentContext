@@ -12,6 +12,8 @@ skills/grok-cli-calling/
 skills/hermes-cli-calling/
 skills/kimi-cli-calling/
 
+/skills/pm/
+
 # AI Studio Web 预览脚手架（仅本地预览，不入库）
 node_modules/
 dist/
